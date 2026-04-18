@@ -12,27 +12,36 @@
       --text: #171717;
       --muted: #666;
       --white: #fff;
-      --shadow: 0 8px 24px rgba(0,0,0,0.08);
+      --shadow: 0 10px 30px rgba(0,0,0,0.10);
+      --overlay: rgba(0,0,0,0.42);
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       font-family: "Arial Rounded MT Bold", "Trebuchet MS", "PingFang SC", "Microsoft YaHei", sans-serif;
       color: var(--text);
       background: linear-gradient(180deg, #fafafa 0%, #f3f3f3 100%);
+      overflow-x: hidden;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+      position: fixed;
+      width: 100%;
     }
 
     .wrap {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 20px 16px 36px;
+      padding: 12px 10px 24px;
     }
 
     .board {
       border: 2px solid var(--border);
-      border-radius: 28px;
+      border-radius: 24px;
       overflow: hidden;
       background: var(--bg);
       box-shadow: var(--shadow);
@@ -41,8 +50,8 @@
     .topbar {
       background: var(--yellow);
       text-align: center;
-      padding: 26px 16px;
-      font-size: 34px;
+      padding: 22px 16px;
+      font-size: clamp(28px, 5vw, 34px);
       font-weight: 800;
       letter-spacing: 1px;
       color: #fff;
@@ -59,17 +68,16 @@
     }
 
     .cell {
-      min-height: 110px;
+      min-height: 105px;
       border-right: 1.5px solid var(--border);
       border-bottom: 1.5px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      padding: 8px;
       background: #efefef;
       transition: background 0.15s ease, transform 0.08s ease;
       position: relative;
-      overflow: hidden;
     }
 
     .cell:nth-child(4n) { border-right: none; }
@@ -79,71 +87,125 @@
       height: 100%;
       border: none;
       background: transparent;
-      font-size: clamp(20px, 2.5vw, 28px);
+      font-size: clamp(18px, 2.6vw, 28px);
       font-weight: 800;
       color: var(--text);
       cursor: pointer;
-      border-radius: 16px;
+      border-radius: 14px;
+      padding: 8px 6px;
+      line-height: 1.1;
     }
 
-    .cell:hover {
-      background: #e8e8e8;
+    .cell:hover { background: #e8e8e8; }
+    .cell.active { background: #fff9d8; }
+
+    .helper-bar {
+      margin-top: 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 0 6px;
     }
 
-    .cell.active {
-      background: #fff9d8;
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: var(--overlay);
+      z-index: 999;
+      padding: 12px;
     }
 
-    .panel {
-      margin-top: 18px;
+    .modal.show {
+      display: flex;
+    }
+
+    .sheet {
+      width: min(720px, 100%);
+      max-height: 86vh;
       background: var(--white);
-      border: 2px solid #e6e6e6;
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: var(--shadow);
+      border-radius: 24px 24px 18px 18px;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.18);
+      overflow: auto;
+      transform: translateY(18px);
+      opacity: 0;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .modal.show .sheet {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .sheet-handle {
+      width: 54px;
+      height: 6px;
+      background: #ddd;
+      border-radius: 999px;
+      margin: 10px auto 4px;
+    }
+
+    .sheet-inner {
+      padding: 10px 18px 20px;
     }
 
     .panel-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
       margin-bottom: 8px;
     }
 
     .word {
-      font-size: clamp(32px, 4vw, 44px);
+      font-size: clamp(30px, 7vw, 44px);
       font-weight: 900;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .close-btn {
+      border: none;
+      background: #222;
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      font-size: 22px;
+      cursor: pointer;
+      flex: 0 0 auto;
     }
 
     .controls {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+      margin-top: 8px;
+      margin-bottom: 10px;
     }
 
     .control-btn {
       border: none;
       background: var(--yellow);
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
-      padding: 10px 14px;
+      padding: 11px 14px;
       border-radius: 12px;
       cursor: pointer;
+      min-height: 44px;
     }
 
-    .control-btn.secondary {
-      background: #222;
-    }
+    .control-btn.secondary { background: #222; }
 
     .meta {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
-      margin-top: 14px;
+      margin-top: 10px;
     }
 
     .card {
@@ -151,6 +213,7 @@
       border: 1px solid #ececec;
       border-radius: 16px;
       padding: 14px;
+      min-height: 102px;
     }
 
     .label {
@@ -163,28 +226,38 @@
       font-size: 22px;
       font-weight: 800;
       line-height: 1.35;
+      word-break: break-word;
     }
 
     .tip {
-      margin-top: 16px;
+      margin-top: 14px;
       color: var(--muted);
       font-size: 14px;
-      line-height: 1.6;
+      line-height: 1.7;
     }
 
     .footer-note {
       margin-top: 10px;
-      font-size: 13px;
+      font-size: 12px;
       color: var(--muted);
+      line-height: 1.6;
     }
 
     @media (max-width: 760px) {
+      .wrap { padding: 8px 8px 18px; }
+      .board { border-radius: 18px; }
       .grid { grid-template-columns: repeat(2, 1fr); }
       .cell:nth-child(4n) { border-right: 1.5px solid var(--border); }
       .cell:nth-child(2n) { border-right: none; }
+      .cell { min-height: 86px; }
+      .cell button { font-size: clamp(16px, 6vw, 24px); }
+      .topbar { padding: 18px 16px; }
       .meta { grid-template-columns: 1fr; }
-      .topbar { font-size: 28px; padding: 22px 16px; }
-      .cell { min-height: 92px; }
+      .sheet-inner { padding: 8px 14px 18px; }
+      .control-btn { flex: 1 1 calc(50% - 10px); }
+      .panel-top { align-items: center; }
+      .word { font-size: clamp(28px, 10vw, 38px); }
+      .value { font-size: 20px; }
     }
   </style>
 </head>
@@ -195,7 +268,49 @@
       <div class="grid" id="grid"></div>
     </div>
 
-    <div class="panel" id="panel">
+    <div class="helper-bar">点击单词后，会弹出解释卡片并自动用女声朗读。</div>
+
+    <div class="modal" id="wordModal" aria-hidden="true">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wordDisplay">
+        <div class="sheet-handle"></div>
+        <div class="sheet-inner">
+          <div class="panel-top">
+            <div>
+              <div class="word" id="wordDisplay">点击上面的单词</div>
+            </div>
+            <button class="close-btn" id="closeBtn" aria-label="关闭">×</button>
+          </div>
+
+          <div class="controls">
+            <button class="control-btn" id="speakBtn">🔊 女声播放</button>
+            <button class="control-btn secondary" id="repeatBtn">🔁 再读一遍</button>
+          </div>
+
+          <div class="meta">
+            <div class="card">
+              <div class="label">中文翻译</div>
+              <div class="value" id="translation">请选择一个单词</div>
+            </div>
+            <div class="card">
+              <div class="label">音标</div>
+              <div class="value" id="ipa">—</div>
+            </div>
+            <div class="card">
+              <div class="label">发音提示</div>
+              <div class="value" id="tipText" style="font-size:18px; font-weight:700;">点击后会自动朗读，也可以手动重播</div>
+            </div>
+          </div>
+
+          <div class="tip">
+            这是一张 <strong>th</strong> 发音练习板。点击任意单词，会显示中文、音标，并自动朗读。<br>
+            可用来区分：<strong>/θ/</strong>（清辅音，如 think）和 <strong>/ð/</strong>（浊辅音，如 this）。
+          </div>
+          <div class="footer-note">注：朗读使用浏览器自带语音功能。我已优先匹配英文女声；不同手机和浏览器可用的女声名称会略有差异。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel" style="display:none;">
       <div class="panel-top">
         <div class="word" id="wordDisplay">点击上面的单词</div>
         <div class="controls">
@@ -273,6 +388,8 @@
     const speakBtn = document.getElementById('speakBtn');
     const repeatBtn = document.getElementById('repeatBtn');
     const startBtn = document.getElementById('startBtn');
+    const modal = document.getElementById('wordModal');
+    const closeBtn = document.getElementById('closeBtn');
 
     let currentWord = null;
     let voices = [];
@@ -285,22 +402,38 @@
     window.speechSynthesis.onvoiceschanged = loadVoices;
 
     function speak(text) {
-      if (!('speechSynthesis' in window)) {
-        alert('当前浏览器不支持语音朗读，请换用 Chrome、Edge 或 Safari。');
+      if (!("speechSynthesis" in window)) {
+        alert("当前浏览器不支持语音朗读，请换用 Chrome、Edge 或 Safari。");
         return;
       }
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'en-GB';
       utter.rate = 0.82;
-      utter.pitch = 1;
+      utter.pitch = 1.05;
+      utter.volume = 1;
 
-      const preferred = voices.find(v => /en-GB/i.test(v.lang))
+      const femaleVoice = voices.find(v => /en-GB/i.test(v.lang) && /(female|samantha|victoria|karen|moira|serena|libby|zira|susan|ava)/i.test(v.name))
+        || voices.find(v => /en-US/i.test(v.lang) && /(female|samantha|victoria|karen|moira|serena|libby|zira|susan|ava)/i.test(v.name))
+        || voices.find(v => /en-GB/i.test(v.lang))
         || voices.find(v => /en-US/i.test(v.lang))
         || voices.find(v => /English/i.test(v.name));
-      if (preferred) utter.voice = preferred;
 
+      if (femaleVoice) utter.voice = femaleVoice;
       window.speechSynthesis.speak(utter);
+    }
+
+    function openModal() {
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+      window.speechSynthesis.cancel();
     }
 
     function selectWord(item, cell) {
@@ -313,7 +446,8 @@
       document.querySelectorAll('.cell').forEach(c => c.classList.remove('active'));
       if (cell) cell.classList.add('active');
 
-      speak(item.word);
+      openModal();
+      setTimeout(() => speak(item.word), 120);
     }
 
     words.forEach(item => {
@@ -340,6 +474,18 @@
 
     repeatBtn.addEventListener('click', () => {
       if (currentWord) speak(currentWord.word);
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('show')) {
+        closeModal();
+      }
     });
   </script>
 </body>
