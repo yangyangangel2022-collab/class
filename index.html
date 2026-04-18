@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TH 发音练习板</title>
+  <style>
+    :root {
+      --yellow: #f2d30f;
+      --border: #8f8f8f;
+      --bg: #efefef;
+      --text: #171717;
+      --muted: #666;
+      --white: #fff;
+      --shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Arial Rounded MT Bold", "Trebuchet MS", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #fafafa 0%, #f3f3f3 100%);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+    }
+
+    .board {
+      border: 2px solid var(--border);
+      border-radius: 28px;
+      overflow: hidden;
+      background: var(--bg);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      background: var(--yellow);
+      text-align: center;
+      padding: 26px 16px;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #fff;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .topbar:active { transform: translateY(1px); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 2px solid var(--border);
+    }
+
+    .cell {
+      min-height: 110px;
+      border-right: 1.5px solid var(--border);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: #efefef;
+      transition: background 0.15s ease, transform 0.08s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cell:nth-child(4n) { border-right: none; }
+
+    .cell button {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      font-size: clamp(20px, 2.5vw, 28px);
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 16px;
+    }
+
+    .cell:hover {
+      background: #e8e8e8;
+    }
+
+    .cell.active {
+      background: #fff9d8;
+    }
+
+    .panel {
+      margin-top: 18px;
+      background: var(--white);
+      border: 2px solid #e6e6e6;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .word {
+      font-size: clamp(32px, 4vw, 44px);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      border: none;
+      background: var(--yellow);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .control-btn.secondary {
+      background: #222;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .card {
+      background: #fafafa;
+      border: 1px solid #ececec;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .value {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .tip {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .cell:nth-child(4n) { border-right: 1.5px solid var(--border); }
+      .cell:nth-child(2n) { border-right: none; }
+      .meta { grid-template-columns: 1fr; }
+      .topbar { font-size: 28px; padding: 22px 16px; }
+      .cell { min-height: 92px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="board">
+      <div class="topbar" id="startBtn">Start</div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="panel-top">
+        <div class="word" id="wordDisplay">点击上面的单词</div>
+        <div class="controls">
+          <button class="control-btn" id="speakBtn">🔊 播放读音</button>
+          <button class="control-btn secondary" id="repeatBtn">🔁 再读一遍</button>
+        </div>
+      </div>
+
+      <div class="meta">
+        <div class="card">
+          <div class="label">中文翻译</div>
+          <div class="value" id="translation">请选择一个单词</div>
+        </div>
+        <div class="card">
+          <div class="label">音标</div>
+          <div class="value" id="ipa">—</div>
+        </div>
+        <div class="card">
+          <div class="label">发音提示</div>
+          <div class="value" id="tipText" style="font-size:18px; font-weight:700;">点击后会自动朗读，也可以手动重播</div>
+        </div>
+      </div>
+
+      <div class="tip">
+        这是一张 <strong>th</strong> 发音练习板。点击任意单词，会显示中文、音标，并自动朗读。<br>
+        可用来区分：<strong>/θ/</strong>（清辅音，如 think）和 <strong>/ð/</strong>（浊辅音，如 this）。
+      </div>
+      <div class="footer-note">注：朗读使用浏览器自带语音功能，效果会因设备和浏览器不同略有差异。</div>
+    </div>
+  </div>
+
+  <script>
+    const words = [
+      { word: 'both', translation: '两者都', ipa: '/bəʊθ/', tip: '末尾是清辅音 /θ/，舌尖轻触上齿。', voiced: false },
+      { word: 'that', translation: '那个；那', ipa: '/ðæt/', tip: '开头是浊辅音 /ð/，声带要振动。', voiced: true },
+      { word: 'three', translation: '三', ipa: '/θriː/', tip: '开头是 /θ/，先轻轻送气，再进到 r。', voiced: false },
+      { word: 'they', translation: '他们；她们；它们', ipa: '/ðeɪ/', tip: '开头 /ð/，有振动感。', voiced: true },
+
+      { word: 'this', translation: '这个', ipa: '/ðɪs/', tip: '开头 /ð/，不是 /d/。', voiced: true },
+      { word: 'thick', translation: '厚的', ipa: '/θɪk/', tip: '开头 /θ/，轻咬舌尖送气。', voiced: false },
+      { word: 'them', translation: '他们；她们；它们（宾格）', ipa: '/ðem/', tip: '开头 /ð/，读得更柔和。', voiced: true },
+      { word: 'think', translation: '思考；想', ipa: '/θɪŋk/', tip: '开头 /θ/，不要读成 sink。', voiced: false },
+
+      { word: 'thank', translation: '感谢', ipa: '/θæŋk/', tip: '开头 /θ/，后面接鼻音 /ŋ/。', voiced: false },
+      { word: 'mother', translation: '母亲', ipa: '/ˈmʌðə/', tip: '中间是 /ð/，有轻微振动。', voiced: true },
+      { word: 'thirsty', translation: '口渴的', ipa: '/ˈθɜːsti/', tip: '开头 /θ/，后面跟长元音。', voiced: false },
+      { word: 'clothes', translation: '衣服', ipa: '/kləʊðz/', tip: '这里 th 是 /ð/，结尾连到 /z/。', voiced: true },
+
+      { word: 'father', translation: '父亲', ipa: '/ˈfɑːðə/', tip: '中间 /ð/，不要读成 /d/。', voiced: true },
+      { word: 'mouth', translation: '嘴；口', ipa: '/maʊθ/', tip: '名词常读 /θ/。', voiced: false },
+      { word: 'brother', translation: '兄弟；哥哥；弟弟', ipa: '/ˈbrʌðə/', tip: '中间 /ð/，浊音。', voiced: true },
+      { word: 'thatch', translation: '茅草；茅草屋顶', ipa: '/θætʃ/', tip: '开头 /θ/，短促送气。', voiced: false },
+
+      { word: 'maths', translation: '数学', ipa: '/mæθs/', tip: '末尾是 /θs/ 连读。', voiced: false },
+      { word: 'those', translation: '那些', ipa: '/ðəʊz/', tip: '开头 /ð/，后面是 /əʊz/。', voiced: true },
+      { word: 'thought', translation: '想法；思考过', ipa: '/θɔːt/', tip: '开头 /θ/，后面长元音 /ɔː/。', voiced: false },
+      { word: 'than', translation: '比', ipa: '/ðæn/', tip: '功能词常见 /ð/。', voiced: true },
+
+      { word: 'weather', translation: '天气', ipa: '/ˈweðə/', tip: '中间 /ð/，声带振动。', voiced: true },
+      { word: 'Thursday', translation: '星期四', ipa: '/ˈθɜːzdeɪ/', tip: '开头 /θ/，注意不是 /s/。', voiced: false },
+      { word: 'these', translation: '这些', ipa: '/ðiːz/', tip: '开头 /ð/，比 this 更拉长。', voiced: true },
+      { word: 'throat', translation: '喉咙', ipa: '/θrəʊt/', tip: '开头 /θ/，接 r 音。', voiced: false },
+
+      { word: 'throw', translation: '扔；投', ipa: '/θrəʊ/', tip: '开头 /θ/，嘴型自然过渡到 /rəʊ/。', voiced: false },
+      { word: 'thus', translation: '因此；这样', ipa: '/ðʌs/', tip: '开头 /ð/，短元音 /ʌ/。', voiced: true },
+      { word: 'thaw', translation: '融化；解冻', ipa: '/θɔː/', tip: '开头 /θ/，后面是长元音 /ɔː/。', voiced: false },
+      { word: 'there', translation: '那里；在那边', ipa: '/ðeə/', tip: '开头 /ð/，注意不是 /z/。', voiced: true }
+    ];
+
+    const grid = document.getElementById('grid');
+    const wordDisplay = document.getElementById('wordDisplay');
+    const translation = document.getElementById('translation');
+    const ipa = document.getElementById('ipa');
+    const tipText = document.getElementById('tipText');
+    const speakBtn = document.getElementById('speakBtn');
+    const repeatBtn = document.getElementById('repeatBtn');
+    const startBtn = document.getElementById('startBtn');
+
+    let currentWord = null;
+    let voices = [];
+
+    function loadVoices() {
+      voices = speechSynthesis.getVoices();
+    }
+
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) {
+        alert('当前浏览器不支持语音朗读，请换用 Chrome、Edge 或 Safari。');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-GB';
+      utter.rate = 0.82;
+      utter.pitch = 1;
+
+      const preferred = voices.find(v => /en-GB/i.test(v.lang))
+        || voices.find(v => /en-US/i.test(v.lang))
+        || voices.find(v => /English/i.test(v.name));
+      if (preferred) utter.voice = preferred;
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function selectWord(item, cell) {
+      currentWord = item;
+      wordDisplay.textContent = item.word;
+      translation.textContent = item.translation;
+      ipa.textContent = item.ipa;
+      tipText.textContent = item.tip;
+
+      document.querySelectorAll('.cell').forEach(c => c.classList.remove('active'));
+      if (cell) cell.classList.add('active');
+
+      speak(item.word);
+    }
+
+    words.forEach(item => {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+
+      const btn = document.createElement('button');
+      btn.textContent = item.word;
+      btn.setAttribute('aria-label', `${item.word}，点击查看翻译和读音`);
+      btn.addEventListener('click', () => selectWord(item, cell));
+
+      cell.appendChild(btn);
+      grid.appendChild(cell);
+    });
+
+    startBtn.addEventListener('click', () => {
+      const firstCell = document.querySelector('.cell');
+      selectWord(words[0], firstCell);
+    });
+
+    speakBtn.addEventListener('click', () => {
+      if (currentWord) speak(currentWord.word);
+    });
+
+    repeatBtn.addEventListener('click', () => {
+      if (currentWord) speak(currentWord.word);
+    });
+  </script>
+</body>
+</html>
